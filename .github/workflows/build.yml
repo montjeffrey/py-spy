@@ -117,13 +117,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build
         run: |
-          python3 -m pip install --upgrade maturin
+          python3 -m pip install maturin==1.16.0
           maturin build --release -o dist --target ${{ matrix.target }} --features unwind
           maturin sdist -o dist
         if: ${{ matrix.target != 'i686-unknown-linux-musl' }}
       - name: Build
         run: |
-          python3 -m pip install --upgrade maturin
+          python3 -m pip install maturin==1.16.0
           maturin build --release -o dist --target ${{ matrix.target }}
           maturin sdist -o dist
         if: ${{ matrix.target == 'i686-unknown-linux-musl' }}
