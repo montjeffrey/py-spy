@@ -222,13 +222,7 @@ jobs:
             3.14t,
             3.15t,
           ]
-        os:
-          [
-            ubuntu-22.04,
-            windows-latest,
-            windows-11-arm,
-            ubuntu-22.04-arm,
-          ]
+        os: [ubuntu-22.04, windows-latest, windows-11-arm, ubuntu-22.04-arm]
         # some versions of python can't be tested on GHA with osx because of SIP:
         exclude:
           - os: macos-latest
