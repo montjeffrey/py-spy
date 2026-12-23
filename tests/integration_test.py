@@ -113,6 +113,22 @@ class TestPyspy(unittest.TestCase):
 
         assert expected_thread_names == actual_thread_names
 
+    def test_native(self):
+        if not _supports_native():
+            self.skipTest("--native isn't supported on this platform")
+
+        profile = self._sample_process(
+            _get_script("longsleep.py"), ["--idle", "--native"]
+        )
+        sample, _ = _most_frequent_sample(profile)
+        names = [frame.name for frame in sample]
+        assert "<module>" in names, f"no python frames found in {names}"
+        module = names.index("<module>")
+        assert sample[module].line == 9
+        assert names[module + 1 : module + 2] == ["longsleep"], names
+        assert sample[module + 1].line == 5
+        assert len(names) > module + 2, f"no native frames found in {names}"
+
     def test_shell_completions(self):
         cmdline = [PYSPY, "completions", "bash"]
         subprocess.check_output(cmdline)
@@ -121,6 +137,12 @@ class TestPyspy(unittest.TestCase):
 def _get_script(name):
     base_dir = os.path.dirname(__file__)
     return os.path.join(base_dir, "scripts", name)
+
+
+def _supports_native():
+    # the --native option is hidden from the help where it isn't supported
+    help_text = subprocess.check_output([PYSPY, "record", "--help"])
+    return b"--native" in help_text
 
 
 def _most_frequent_sample(samples):
